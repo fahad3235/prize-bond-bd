@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Prize Bond Checker BD — ৳100 Prize Bond Win Checker</title>
+<meta name="description" content="Keep your ৳100 Bangladesh prize bonds, enter official draw results, and see whether you won — fully offline.">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<header class="app">
+  <div class="wrap">
+    <div>
+      <h1>Prize Bond Checker <span class="tk">BD</span></h1>
+      <p class="tagline" data-i18n="app.tagline"></p>
+    </div>
+    <button id="lang-btn" type="button">বাংলা</button>
+  </div>
+</header>
+
+<div class="wrap">
+  <nav class="tabs" aria-label="Sections">
+    <button class="tab-btn active" type="button" data-tab="dashboard" data-i18n="tab.dashboard"></button>
+    <button class="tab-btn" type="button" data-tab="bonds" data-i18n="tab.bonds"></button>
+    <button class="tab-btn" type="button" data-tab="draws" data-i18n="tab.draws"></button>
+    <button class="tab-btn" type="button" data-tab="data" data-i18n="tab.data"></button>
+  </nav>
+
+  <!-- ============ DASHBOARD ============ -->
+  <div class="tab-panel active" id="panel-dashboard">
+    <div class="stats">
+      <div class="stat"><div class="v" id="stat-bonds">0</div><div class="l" data-i18n="stat.bonds"></div></div>
+      <div class="stat"><div class="v" id="stat-face">৳0</div><div class="l" data-i18n="stat.face"></div></div>
+      <div class="stat"><div class="v" id="stat-draws">0</div><div class="l" data-i18n="stat.draws"></div></div>
+      <div class="stat"><div class="v" id="stat-wins">0</div><div class="l" data-i18n="stat.wins"></div></div>
+      <div class="stat gold"><div class="v" id="stat-net">৳0</div><div class="l" data-i18n="stat.net"></div></div>
+    </div>
+
+    <div class="nextdraw">
+      <div>
+        <div class="nd-label" data-i18n="nextdraw.title"></div>
+        <div class="nd-date" id="nd-date">—</div>
+        <div class="nd-in" id="nd-in"></div>
+      </div>
+      <div class="small" style="color:#cfe8d8; max-width:300px;" data-i18n="nextdraw.dates"></div>
+    </div>
+
+    <section class="card">
+      <h2 data-i18n="wins.title"></h2>
+      <div id="wins-list"></div>
+    </section>
+
+    <section class="card">
+      <h2 data-i18n="prizetable.title"></h2>
+      <table class="prize">
+        <thead><tr>
+          <th data-i18n="prizetable.col.prize">Prize</th>
+          <th class="num" data-i18n="prizetable.col.amount">Amount</th>
+          <th class="num" data-i18n="prizetable.col.count">Winners</th>
+          <th class="num" data-i18n="prizetable.col.net">You receive</th>
+        </tr></thead>
+        <tbody id="prize-body"></tbody>
+      </table>
+      <p class="muted small" data-i18n="prizetable.note"></p>
+    </section>
+
+    <section class="card">
+      <h2 data-i18n="howto.title"></h2>
+      <ol class="howto">
+        <li data-i18n="howto.1"></li>
+        <li data-i18n="howto.2"></li>
+        <li data-i18n="howto.3"></li>
+      </ol>
+    </section>
+  </div>
+
+  <!-- ============ MY BONDS ============ -->
+  <div class="tab-panel" id="panel-bonds">
+    <section class="card">
+      <h2 data-i18n="bonds.title"></h2>
+      <form id="bond-form" novalidate>
+        <div class="row">
+          <div class="field grow">
+            <label for="bond-number" data-i18n="bonds.number"></label>
+            <input type="text" id="bond-number" inputmode="numeric" autocomplete="off" maxlength="7" placeholder="0123456">
+          </div>
+          <div class="field">
+            <label for="bond-series" data-i18n="bonds.series"></label>
+            <input type="text" id="bond-series" autocomplete="off" maxlength="10" placeholder="KK">
+          </div>
+          <div class="field">
+            <label for="bond-bought" data-i18n="bonds.bought"></label>
+            <input type="date" id="bond-bought">
+          </div>
+        </div>
+        <button class="btn-primary" type="submit" data-i18n="bonds.add"></button>
+        <p class="error" id="bond-error"></p>
+      </form>
+
+      <h3 data-i18n="bonds.bulk"></h3>
+      <textarea id="bulk-text" data-i18n-ph="bonds.bulk.ph" placeholder="0123456, 0234567&#10;0345678"></textarea>
+      <div style="margin-top:8px;">
+        <button class="btn-ghost" type="button" id="bulk-btn" data-i18n="bonds.bulkbtn"></button>
+      </div>
+      <p class="ok-msg" id="bulk-msg"></p>
+      <p class="error" id="bulk-error"></p>
+
+      <h3 data-i18n="bonds.title"></h3>
+      <div class="toolbar">
+        <input type="text" id="bond-search" data-i18n-ph="bonds.search" autocomplete="off">
+      </div>
+      <div class="list" id="bond-list"></div>
+    </section>
+  </div>
+
+  <!-- ============ DRAWS ============ -->
+  <div class="tab-panel" id="panel-draws">
+    <section class="card">
+      <h2 data-i18n="draws.title"></h2>
+      <form id="draw-form" novalidate>
+        <div class="row">
+          <div class="field">
+            <label for="draw-no" data-i18n="draws.no"></label>
+            <input type="text" id="draw-no" inputmode="numeric" autocomplete="off" maxlength="4" placeholder="123">
+          </div>
+          <div class="field">
+            <label for="draw-date" data-i18n="draws.date"></label>
+            <input type="date" id="draw-date">
+          </div>
+        </div>
+        <div id="tier-fields"></div>
+        <button class="btn-primary" type="submit" data-i18n="draws.add"></button>
+        <p class="error" id="draw-error"></p>
+      </form>
+      <div class="list" id="draw-list"></div>
+    </section>
+  </div>
+
+  <!-- ============ DATA ============ -->
+  <div class="tab-panel" id="panel-data">
+    <section class="card">
+      <h2 data-i18n="data.title"></h2>
+      <p class="muted" data-i18n="data.note"></p>
+      <div class="toolbar" style="margin-top:12px;">
+        <button class="btn-primary" type="button" id="export-btn" data-i18n="data.export"></button>
+        <label class="file-btn" for="import-file" data-i18n="data.import"></label>
+        <input type="file" id="import-file" accept="application/json,.json" hidden>
+        <button class="btn-danger" type="button" id="erase-btn" data-i18n="data.erase"></button>
+      </div>
+      <p class="ok-msg" id="data-msg"></p>
+      <p class="error" id="data-error"></p>
+    </section>
+  </div>
+
+  <footer>
+    <p data-i18n="footer.disclaimer"></p>
+    <p class="small">Prize Bond Checker BD — offline personal tool. No data leaves your browser.</p>
+  </footer>
+</div>
+
+<div id="toast" role="status"></div>
+
+<script src="js/logic.js"></script>
+<script src="js/i18n.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
